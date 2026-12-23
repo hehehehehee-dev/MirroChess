@@ -1,5 +1,5 @@
 {
-  "name": "chessecho",
+  "name": "plyreprise",
   "version": "1.0.0",
   "description": "Browser-based chess practice with personalized opponents",
   "scripts": {

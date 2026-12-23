@@ -2,7 +2,13 @@ const base = 'https://api.chess.com/pub/player/'
 const cache = new Map()
 async function read(path) {
   const r = await fetch(base + path, {
-    signal: AbortSignal.timeout(20000),
+    signal: AbortSignal.timeout(10000),
+    redirect: 'error',
+    headers: {
+      Accept: 'application/json',
+      'User-Agent':
+        'PlyReprise/1.0 (+https://github.com/hehehehehee-dev/PlyReprise)',
+    },
     credentials: 'omit',
   })
   if (!r.ok)
@@ -11,13 +17,28 @@ async function read(path) {
         ? 'Player not found.'
         : 'Chess.com is unavailable (' + r.status + '). Try importing a PGN.',
     )
-  return r.json()
+  const reader = r.body.getReader()
+  const decoder = new TextDecoder()
+  let bytes = 0,
+    text = ''
+  while (true) {
+    const { value, done } = await reader.read()
+    if (done) break
+    bytes += value.byteLength
+    if (bytes > 16000000) {
+      await reader.cancel()
+      throw Error('Archive too large.')
+    }
+    text += decoder.decode(value, { stream: true })
+  }
+  return JSON.parse(text + decoder.decode())
 }
 function validate(id) {
   if (!/^[a-z0-9_-]{1,40}$/.test(id))
     throw Error('Enter your Chess.com username first.')
 }
 function parse(pgn, id, meta) {
+  if (typeof pgn !== 'string' || pgn.length > 100000) return
   const tags = Object.fromEntries(
     [...pgn.matchAll(/^\[(\w+)\s+"([^"]*)"\]/gm)].map((m) => [m[1], m[2]]),
   )

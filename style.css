@@ -1173,3 +1173,10 @@ dialog.wide {
     display: none;
   }
 }
+
+#privacy {
+  display: inline-flex;
+  color: var(--green);
+  text-decoration: underline;
+  padding: 6px 3px;
+}

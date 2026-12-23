@@ -6,7 +6,7 @@ export default defineConfig({
   base: './',
   plugins: [
     {
-      name: 'chess-echo',
+      name: 'ply-reprise',
       generateBundle() {
         const demo = model(JSON.parse(readFileSync('public/sample.json')))
         this.emitFile({

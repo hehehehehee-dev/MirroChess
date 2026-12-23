@@ -2,7 +2,8 @@ import { summarize, reportHTML } from './report.js'
 import { Chess } from 'chess.js'
 import { search, lesson } from './model'
 import { explain } from './learning.js'
-import { analyze, importPgn } from './profile.mjs'
+import { historyList, saveHistory, clearHistory } from './safety.js'
+import { analyze } from './profile.mjs'
 import {
   createIcons,
   Upload,
@@ -61,11 +62,17 @@ function learn(data) {
     const worker = new Worker(new URL('./trainer.js', import.meta.url), {
       type: 'module',
     })
+    const timeout = setTimeout(() => {
+      worker.terminate()
+      reject(Error('Analysis timed out. Try a smaller PGN.'))
+    }, 45000)
     worker.onmessage = ({ data }) => {
+      clearTimeout(timeout)
       worker.terminate()
       data.error ? reject(Error(data.error)) : resolve(data)
     }
     worker.onerror = () => {
+      clearTimeout(timeout)
       worker.terminate()
       reject(Error('Could not start the analysis worker.'))
     }
@@ -74,9 +81,12 @@ function learn(data) {
 }
 let p = import.meta.env.PROD
     ? await (await fetch(import.meta.env.BASE_URL + 'demo.json')).json()
-    : await learn(
-        await (await fetch(import.meta.env.BASE_URL + 'sample.json')).json(),
-      ),
+    : await learn({
+        user: 'hikaru',
+        rows: await (
+          await fetch(import.meta.env.BASE_URL + 'sample.json')
+        ).json(),
+      }),
   anti = false,
   side = 0,
   me = 'w',
@@ -235,6 +245,31 @@ $('#pgn').onchange = (e) => {
   e.target.value = ''
   if (file) loadProfile(file)
 }
+async function lookup(user) {
+  const path = import.meta.env.DEV
+    ? '/api/player/'
+    : 'https://plyreprise-games.minh-9208.chatgpt.site/player/'
+  let res
+  try {
+    res = await fetch(path + user, {
+      credentials: 'omit',
+      redirect: 'error',
+      signal: AbortSignal.timeout(30000),
+    })
+  } catch {
+    return analyze(user)
+  }
+  if (res.status >= 500) return analyze(user)
+  if (!res.ok)
+    throw Error(
+      {
+        404: 'Player not found.',
+        422: 'No eligible rated games found.',
+        429: 'Too many requests. Try again in a minute.',
+      }[res.status] || 'Profile unavailable. Try importing a PGN.',
+    )
+  return res.json()
+}
 async function loadProfile(file) {
   if (busy) return
   const id = $('#username')
@@ -255,14 +290,11 @@ async function loadProfile(file) {
     if (file?.size > 12000000)
       throw Error('Choose a PGN file smaller than 12 MB.')
     const user = id.toLowerCase()
-    const data = file
-      ? importPgn(await file.text(), user)
-      : import.meta.env.DEV
-        ? await (await fetch('/api/player/' + user)).json()
-        : await analyze(user)
-    if (data.error) throw Error(data.error)
-    $('#error').textContent = 'Learning from ' + data.length + ' games…'
-    p = await learn(data)
+    const rows = file ? null : await lookup(user)
+    $('#error').textContent = file
+      ? 'Reading your PGN…'
+      : 'Analyzing your games…'
+    p = await learn({ file, rows, user })
     demo = false
     profile()
     $('#username').value = ''
@@ -387,8 +419,6 @@ function render() {
   }
   icons()
 }
-const historyList = () =>
-  JSON.parse(localStorage.getItem('echo-history') || '[]')
 function practice(prefix, item = null) {
   replay = item
   version++
@@ -476,26 +506,16 @@ function finish(result) {
     h: g.history(),
     me,
   }
-  localStorage.setItem(
-    'echo-history',
-    JSON.stringify([entry, ...historyList()].slice(0, 60)),
-  )
+  if (!saveHistory(entry))
+    last = 'History unavailable. This game was not saved.'
   render()
 }
+$('#privacy').onclick = () =>
+  dialog(
+    `<h2>Privacy &amp; data</h2><p>Username searches send the name to the PlyReprise game importer on ChatGPT Sites, which requests public games from Chess.com. If unavailable, the browser may contact Chess.com directly. The importer keeps recent results in memory for up to 15 minutes.</p><p>PGN files are read on your device. This browser stores up to 60 practice games, including the profile name and moves. You can clear them in History. Reload to reset the active profile.</p><p>GitHub Pages and the game importer may process connection data such as your IP address. No Chess.com password is required.</p>`,
+  )
 $('#history').onclick = () => {
-  const oldLabels = {
-    'Khắc chế': 'Counter',
-    'Bản sao': 'Mirror',
-    'Bạn đã đầu hàng': 'You resigned',
-    'Bạn thắng': 'You won',
-    'Bot thắng': 'Bot won',
-    'Hòa cờ': 'Draw',
-  }
-  const list = historyList().map((a) => ({
-    ...a,
-    mode: oldLabels[a.mode] || a.mode,
-    result: oldLabels[a.result] || a.result,
-  }))
+  const list = historyList()
   dialog(
     '<h2>Practice history</h2>' +
       (list.length
@@ -505,8 +525,22 @@ $('#history').onclick = () => {
                 `<details><summary class="row"><span>${a.name} · ${a.mode}<small>${date(a.time)} · ${a.me === 'w' ? 'White' : 'Black'}</small></span>${a.result}</summary>${a.comparison ? `<p>Move ${a.comparison.number} · Original ${a.comparison.original} · This attempt ${a.comparison.now}</p>` : ''}<p>${a.h.map((s, i) => (i % 2 ? s : i / 2 + 1 + '. ' + s)).join(' ') || 'No moves played'}</p></details>`,
             )
             .join('')
-        : '<p>Your completed games will appear here.</p>'),
+        : '<p>Your completed games will appear here.</p>') +
+      (list.length
+        ? '<button class="secondary" id="clearHistory">Clear practice history</button>'
+        : ''),
   )
+  if (list.length)
+    $('#clearHistory').onclick = () => {
+      dialog(
+        '<h2>Clear practice history?</h2><p>All saved practice games on this browser will be removed.</p><button class="secondary" id="confirmClear">Delete history</button><button class="primary" id="cancelClear">Cancel</button>',
+      )
+      $('#cancelClear').onclick = () => modal.close()
+      $('#confirmClear').onclick = () => {
+        if (clearHistory()) modal.close()
+        else $('#confirmClear').textContent = 'Could not clear history'
+      }
+    }
 }
 function confirmEnd() {
   dialog(

@@ -152,3 +152,72 @@ test('A late castling drill offers a legal alternative, with the original color 
   assert.notEqual(game.moves[i], 'O-O')
 })
 
+import {
+  validateGames,
+  historyList,
+  saveHistory,
+  clearHistory,
+} from './safety.js'
+import service from './import-service.js'
+test('Validate the identity and fields of game imports', () => {
+  const row = {
+    name: 'Tester',
+    rating: 1500,
+    type: 'rapid',
+    result: 1,
+    end: 0,
+    white: true,
+    moves: 'e4 e5 Nf3 Nc6 Bc4 Nf6'.split(' '),
+  }
+  assert.equal(validateGames([row], 'tester')[0].rating, 1500)
+  assert.throws(() => validateGames([row], 'other'))
+  assert.throws(() => validateGames([{ ...row, type: 'unknown' }], 'tester'))
+  assert.throws(() => validateGames(Array(101).fill(row), 'tester'))
+})
+test('Local game storage tolerates corruption and can be cleared', () => {
+  let saved = 'invalid'
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: {
+      getItem: () => saved,
+      setItem: (key, data) => (saved = data),
+      removeItem: () => (saved = null),
+    },
+  })
+  try {
+    assert.deepEqual(historyList(), [])
+    const game = {
+      name: 'Player',
+      me: 'w',
+      time: 1,
+      h: ['e4'],
+      mode: 'Mirror',
+      result: 'Draw',
+    }
+    assert.equal(saveHistory(game), true)
+    assert.equal(historyList().length, 1)
+    saveHistory({ ...game, mode: 'bad data' })
+    assert.equal(historyList().length, 1)
+    assert.equal(clearHistory(), true)
+    assert.equal(historyList().length, 0)
+  } finally {
+    if (previous) Object.defineProperty(globalThis, 'localStorage', previous)
+    else delete globalThis.localStorage
+  }
+})
+test('Importer accepts only its intended route, method and browser origin', async () => {
+  const run = (path, options) =>
+    service.fetch(new Request('https://test.example/' + path, options))
+  assert.equal((await run('player/test', { method: 'POST' })).status, 405)
+  assert.equal(
+    (await run('player/test', { headers: { Origin: 'https://other.example' } }))
+      .status,
+    403,
+  )
+  assert.equal((await run('player/invalid/name')).status, 400)
+  assert.equal(
+    (await run('')).headers.get('Access-Control-Allow-Origin'),
+    'https://hehehehehee-dev.github.io',
+  )
+})

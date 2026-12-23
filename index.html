@@ -2,19 +2,24 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; worker-src 'self'; connect-src 'self' https://plyreprise-games.minh-9208.chatgpt.site https://api.chess.com; base-uri 'none'; form-action 'none'; object-src 'none'"
+    />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta
       name="description"
       content="Practice against your own chess habits. Build a Mirror or Counter bot from your Chess.com games or a PGN file."
     />
     <link rel="icon" href="/mark.svg" />
-    <title>ChessEcho — Practice</title>
+    <title>PlyReprise — Practice</title>
     <link rel="stylesheet" href="/style.css" />
   </head>
   <body>
     <header>
       <div class="bar">
-        <strong><img src="/mark.svg" alt="" />Chess<span>Echo</span></strong>
+        <strong><img src="/mark.svg" alt="" />Ply<span>Reprise</span></strong>
         <nav aria-label="Training">
           <button class="active" id="home" aria-current="page">
             <i data-lucide="swords"></i>Practice</button
@@ -27,7 +32,7 @@
           ><button id="help" title="How to play">
             <i data-lucide="circle-help"></i></button
           ><a
-            href="https://github.com/hehehehehee-dev/ChessEcho"
+            href="https://github.com/hehehehehee-dev/PlyReprise"
             target="_blank"
             rel="noopener"
             aria-label="GitHub repository"
@@ -113,7 +118,8 @@
       </aside>
     </main>
     <footer>
-      ChessEcho is an independent project and is not affiliated with Chess.com.
+      <button id="privacy">Privacy &amp; data</button> · PlyReprise is an
+      independent project and is not affiliated with Chess.com.
     </footer>
     <dialog>
       <button id="close" aria-label="Close"><i data-lucide="x"></i></button>

@@ -1,8 +1,8 @@
-# ChessEcho
+# PlyReprise
 
-[Play the free alpha](https://hehehehehee-dev.github.io/ChessEcho/) · [Report a problem or suggest a feature](https://github.com/hehehehehee-dev/ChessEcho/issues)
+[Play the free alpha](https://hehehehehee-dev.github.io/PlyReprise/) · [Report a problem or suggest a feature](https://github.com/hehehehehee-dev/PlyReprise/issues)
 
-Practice against your own chess habits. See what it feels like to face your favorite lines, then try a sparring partner that looks for unfamiliar replies. No sign-up, subscription or tracking scripts. ChessEcho is an independent project and is not affiliated with Chess.com.
+Practice against your own chess habits. See what it feels like to face your favorite lines, then try a sparring partner that looks for unfamiliar replies. No sign-up, subscription or tracking scripts. PlyReprise is an independent project and is not affiliated with Chess.com.
 
 ## Play in a minute
 
@@ -28,7 +28,7 @@ Open **Playing style** to filter a profile by color and, when available, time co
 
 ## How it works
 
-1. The static site requests up to 100 recent rated rapid, blitz or bullet games from up to eight monthly archives. Profiles are cached in memory for 15 minutes. The alternative PGN import runs locally. The browser saves the last 60 finished practice games in local storage.
+1. The game importer requests up to 100 recent rated rapid, blitz or bullet games from up to eight monthly archives. Profiles are cached in memory for 15 minutes. The alternative PGN import runs locally. The browser saves the last 60 finished practice games in local storage.
 2. A worker replays legal moves using chess.js. The position key includes piece placement, turn, castling and legal en passant rights. Identical positions can match across move orders. Observations of the most recent time class and newer games carry more weight in Mirror.
 3. Mirror compares move frequencies with those of opponents playing the same color in the same phase. It uses piece, destination, response to a check or capture, and other move features when exact history is scarce.
 4. Counter scores rarity, outcomes and short material swings. After an opposing move, it counts net material lost across the player's reply, the opposing response and the player's next move. A loss of two pawn units or more is a signal. Intentional sacrifices and delayed recaptures can trigger it. Low counts are discounted.
@@ -36,7 +36,7 @@ Open **Playing style** to filter a profile by color and, when available, time co
 
 ## Run locally
 
-Use Node.js 24. On Windows you can open Mo-ChessEcho.cmd. Otherwise run:
+Use Node.js 24. On Windows you can open Mo-PlyReprise.cmd. Otherwise run:
 
 ```sh
 npm ci
@@ -47,7 +47,7 @@ npm run build
 npm run preview
 ```
 
-Development uses a local API adapter. Production and preview are static and contact Chess.com directly. The public site serves a build from the gh-pages branch. Source changes on main require a fresh build and publication of dist to that branch.
+Development uses a local API adapter. Production and preview use a read-only game importer on ChatGPT Sites with a direct Chess.com fallback. The public deployment permits the GitHub Pages origin. Local development uses the Vite adapter. The public site serves a build from the gh-pages branch. Source changes on main require a fresh build and publication of dist to that branch.
 
 ## Reproduce the pilot
 
