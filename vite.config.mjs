@@ -4,6 +4,7 @@ import { model } from './model.js'
 import { readFileSync } from 'node:fs'
 export default defineConfig({
   base: './',
+  build: { assetsInlineLimit: 0 },
   plugins: [
     {
       name: 'ply-reprise',
@@ -29,3 +30,4 @@ export default defineConfig({
     },
   ],
 })
+
