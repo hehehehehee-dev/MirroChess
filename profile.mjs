@@ -1,16 +1,21 @@
 const base = 'https://api.chess.com/pub/player/'
 const cache = new Map()
-async function read(path) {
-  const r = await fetch(base + path, {
-    signal: AbortSignal.timeout(10000),
+async function read(path, endpoint) {
+  const r = await fetch(endpoint + path, {
+    signal: AbortSignal.timeout(20000),
     redirect: 'error',
-    headers: {
-      Accept: 'application/json',
-      'User-Agent':
-        'PlyReprise/1.0 (+https://github.com/hehehehehee-dev/PlyReprise)',
-    },
+    headers:
+      endpoint === base
+        ? {
+            Accept: 'application/json',
+            'User-Agent':
+              'PlyReprise/1.0 (+https://github.com/hehehehehee-dev/PlyReprise)',
+          }
+        : { Accept: 'application/json' },
     credentials: 'omit',
   })
+  if (r.status === 429)
+    throw Error('Import limit reached. Try again later or import PGN.')
   if (!r.ok)
     throw Error(
       r.status === 404
@@ -103,16 +108,16 @@ export function importPgn(text, id) {
       .filter(Boolean),
   )
 }
-export async function analyze(id) {
+export async function analyze(id, endpoint = base) {
   validate(id)
   const saved = cache.get(id)
   if (saved && Date.now() - saved.time < 900000) return saved.data
-  const { archives } = await read(id + '/games/archives')
+  const { archives } = await read(id + '/games/archives', endpoint)
   const games = []
   for (const url of archives.slice(-8).reverse()) {
     const date = url.match(/\d{4}\/\d{2}$/)?.[0]
     if (!date) continue
-    const data = await read(id + '/games/' + date)
+    const data = await read(id + '/games/' + date, endpoint)
     for (const g of data.games.reverse()) {
       if (
         g.rules !== 'chess' ||

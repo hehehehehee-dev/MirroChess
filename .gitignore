@@ -6,3 +6,6 @@ dist/
 *.cjs
 *.pgn
 .env*
+
+.wrangler/
+.dev.vars*

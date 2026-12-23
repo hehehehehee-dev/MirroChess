@@ -1,7 +1,5 @@
-// Build the standalone Worker by appending this file to profile.mjs (without its import).
-import { analyze } from './profile.mjs'
 const clientOrigin = 'https://hehehehehee-dev.github.io'
-const running = new Map()
+let pending = 0
 const counts = new Map()
 let windowStart = 0,
   requests = 0
@@ -30,8 +28,12 @@ export default {
     if (req.method === 'OPTIONS')
       return new Response(null, { status: 204, headers })
     if (req.method !== 'GET') return reply({ error: 'GET only.' }, 405)
-    const id = /^\/player\/([a-z0-9_-]{1,40})$/.exec(url.pathname)?.[1]
-    if (!id || url.search) return reply({ error: 'Invalid player path.' }, 400)
+    const match =
+      /^\/player\/([a-z0-9_-]{1,40})\/games\/(archives|20[0-9]{2}\/(?:0[1-9]|1[0-2]))$/.exec(
+        url.pathname,
+      )
+    if (!match || url.search)
+      return reply({ error: 'Invalid archive path.' }, 400)
     if (Date.now() - windowStart >= 60000) {
       counts.clear()
       windowStart = Date.now()
@@ -39,29 +41,48 @@ export default {
     }
     const key = req.headers.get('CF-Connecting-IP') || 'anonymous'
     const n = counts.get(key) || 0
-    if (n >= 12 || requests >= 90 || running.size >= 5)
+    if (n >= 12 || requests >= 90 || pending >= 5)
       return reply({ error: 'Too many requests. Try again in a minute.' }, 429)
     counts.set(key, n + 1)
     requests++
+    // Stream public JSON; parsing entire monthly archives exceeds the Free CPU budget.
+    pending++
     try {
-      if (!running.has(id))
-        running.set(
-          id,
-          analyze(id).finally(() => running.delete(id)),
-        )
-      return reply(await running.get(id))
-    } catch (e) {
-      if (e.message === 'Player not found.')
-        return reply({ error: e.message }, 404)
-      if (e.message.startsWith('No standard games'))
-        return reply({ error: e.message }, 422)
-      return reply(
+      const upstream = await fetch(
+        'https://api.chess.com/pub/player/' + match[1] + '/games/' + match[2],
         {
-          error:
-            'Chess.com is temporarily unavailable. Please try again or import PGN.',
+          redirect: 'manual',
+          headers: {
+            Accept: 'application/json',
+            'User-Agent':
+              'PlyReprise/1.0 (+https://github.com/hehehehehee-dev/PlyReprise)',
+          },
         },
-        502,
       )
+      if (upstream.status === 404)
+        return reply({ error: 'Player not found.' }, 404)
+      if (upstream.status === 429)
+        return reply({ error: 'Try again later.' }, 429)
+      if (
+        !upstream.ok ||
+        !/^application\/(?:ld\+)?json/i.test(
+          upstream.headers.get('content-type') || '',
+        )
+      )
+        return reply({ error: 'Chess.com unavailable.' }, 502)
+      if (Number(upstream.headers.get('content-length')) > 16000000)
+        return reply({ error: 'Archive too large.' }, 413)
+      return new Response(upstream.body, {
+        headers: {
+          ...headers,
+          'Content-Type': 'application/json',
+          'Cache-Control': 'private, max-age=900',
+        },
+      })
+    } catch (e) {
+      return reply({ error: 'Archive unavailable.', reason: e.name }, 502)
+    } finally {
+      pending--
     }
   },
 }

@@ -246,20 +246,18 @@ $('#pgn').onchange = (e) => {
   if (file) loadProfile(file)
 }
 async function lookup(user) {
-  const path = import.meta.env.DEV
-    ? '/api/player/'
-    : 'https://plyreprise-games.minh-9208.chatgpt.site/player/'
-  let res
-  try {
-    res = await fetch(path + user, {
-      credentials: 'omit',
-      redirect: 'error',
-      signal: AbortSignal.timeout(30000),
-    })
-  } catch {
-    return analyze(user)
-  }
-  if (res.status >= 500) return analyze(user)
+  if (!import.meta.env.DEV)
+    return analyze(
+      user,
+      'https://plyreprise-import.full-hyssop.workers.dev/player/',
+    )
+  const path = '/api/player/'
+  const res = await fetch(path + user, {
+    credentials: 'omit',
+    redirect: 'error',
+    signal: AbortSignal.timeout(30000),
+  })
+
   if (!res.ok)
     throw Error(
       {
@@ -303,7 +301,7 @@ async function loadProfile(file) {
     $('#fallback').hidden = !!file
     $('#error').textContent =
       err.name === 'TypeError' || err.name === 'TimeoutError'
-        ? 'Could not reach Chess.com. Keep the username and choose Import PGN.'
+        ? 'Import unavailable or daily limit reached. Try later or choose Import PGN.'
         : err.message
   } finally {
     busy = false
@@ -512,7 +510,7 @@ function finish(result) {
 }
 $('#privacy').onclick = () =>
   dialog(
-    `<h2>Privacy &amp; data</h2><p>Username searches send the name to the PlyReprise game importer on ChatGPT Sites, which requests public games from Chess.com. If unavailable, the browser may contact Chess.com directly. The importer keeps recent results in memory for up to 15 minutes.</p><p>PGN files are read on your device. This browser stores up to 60 practice games, including the profile name and moves. You can clear them in History. Reload to reset the active profile.</p><p>GitHub Pages and the game importer may process connection data such as your IP address. No Chess.com password is required.</p>`,
+    `<h2>Privacy &amp; data</h2><p>Username searches send the name to the PlyReprise game importer on Cloudflare Workers, which requests public games from Chess.com. Your browser caches recent results for 15 minutes. If the importer is unavailable, use a PGN file instead.</p><p>PGN files are read on your device. This browser stores up to 60 practice games, including the profile name and moves. You can clear them in History. Reload to reset the active profile.</p><p>GitHub Pages and the game importer may process connection data such as your IP address. No Chess.com password is required.</p>`,
   )
 $('#history').onclick = () => {
   const list = historyList()

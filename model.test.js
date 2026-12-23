@@ -221,3 +221,39 @@ test('Importer accepts only its intended route, method and browser origin', asyn
     'https://hehehehehee-dev.github.io',
   )
 })
+import { analyze } from './profile.mjs'
+test('Quota exhaustion stops the import without calling a fallback', async (t) => {
+  const calls = []
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    calls.push(url)
+    return new Response('Quota reached', { status: 429 })
+  })
+  await assert.rejects(
+    analyze('quota_test', 'https://import.example/player/'),
+    /limit reached/,
+  )
+  assert.deepEqual(calls, [
+    'https://import.example/player/quota_test/games/archives',
+  ])
+})
+test('Only public archive URLs are requested and redirects are never followed', async (t) => {
+  const calls = []
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    calls.push([url, options.redirect])
+    return Response.json({ archives: [] })
+  })
+  const origin = 'https://hehehehehee-dev.github.io'
+  const request = (path) =>
+    service.fetch(
+      new Request('https://import.example/player/test/games/' + path, {
+        headers: { Origin: origin },
+      }),
+    )
+  assert.equal((await request('archives')).status, 200)
+  assert.equal((await request('2026/01')).status, 200)
+  assert.equal((await request('2026/13')).status, 400)
+  assert.deepEqual(calls, [
+    ['https://api.chess.com/pub/player/test/games/archives', 'manual'],
+    ['https://api.chess.com/pub/player/test/games/2026/01', 'manual'],
+  ])
+})

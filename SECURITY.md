@@ -2,9 +2,9 @@
 
 Please use [GitHub private reporting](https://github.com/hehehehehee-dev/PlyReprise/security/advisories/new) for security issues. Do not include passwords, tokens or private game files.
 
-The published site is static. It sends a username to the [PlyReprise game importer](https://plyreprise-games.minh-9208.chatgpt.site/) for public Chess.com archives. The browser may contact Chess.com directly on a service failure. GitHub and the hosting provider may process normal connection metadata. No user cookies are sent with these game requests.
+The published site is static. It sends a username to the [PlyReprise game importer](https://plyreprise-import.full-hyssop.workers.dev/) for public Chess.com archives. Failed imports stop without a second provider. GitHub and Cloudflare may process normal connection metadata. No user cookies are sent with these game requests.
 
-The importer restricts outbound requests to Chess.com public game archives, rejects redirects, limits response sizes and returns selected game fields. Counters and caching are in memory per Worker instance. They do not enforce a global quota. The production Worker is profile.mjs followed by import-service.js with the local import omitted. It is deployed separately from GitHub Pages. The browser checks returned data and replays the moves locally.
+The Worker streams only public Chess.com archives. The frontend limits archive size to 16 MB and validates selected fields before replay. Per-instance request counters limit bursts. The Workers Free account limit is the hard stop. There is no paid fallback.
 
 PGNs are read in a browser worker with a 12 MB input limit and a 45 second analysis timeout. Up to 60 completed practice games are stored locally. Clear them under History. Browser storage is shared by sites on the same origin, so avoid sensitive data and clear practice history on shared devices.
 

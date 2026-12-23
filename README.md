@@ -47,7 +47,7 @@ npm run build
 npm run preview
 ```
 
-Development uses a local API adapter. Production and preview use a read-only game importer on ChatGPT Sites with a direct Chess.com fallback. The public deployment permits the GitHub Pages origin. Local development uses the Vite adapter. The public site serves a build from the gh-pages branch. Source changes on main require a fresh build and publication of dist to that branch.
+Development uses a local API adapter. Production uses a read-only Cloudflare Workers importer. Username imports stop on quota errors. PGN and demo games remain local. The public deployment permits the GitHub Pages origin.  The public site serves a build from the gh-pages branch. Source changes on main require a fresh build and publication of dist to that branch.
 
 ## Reproduce the pilot
 
@@ -62,3 +62,7 @@ Issues and pull requests are welcome. Useful starting points include testing acr
 - [Stockfish.js 19.0.2 Lite single-threaded source](https://github.com/nmrugg/stockfish.js/tree/v19.0.2) and [release](https://github.com/nmrugg/stockfish.js/releases/tag/v19.0.2), unmodified JS/WASM under [GPLv3](public/Copying.txt).
 - Cburnett pieces via [Lichess](https://github.com/lichess-org/lila/tree/master/public/piece/cburnett), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
 - chess.js, Lucide and Manrope [notices](public/Notices.txt). The sample contains public move records obtained through the Chess.com PubAPI.
+
+## Import service
+
+Use only Workers Free, with no paid bindings, custom domain, paid upgrade or automatic fallback. Cloudflare enforces a shared [daily account limit](https://developers.cloudflare.com/workers/platform/limits/). A profile can require several archive requests. Deploy import-service.js via wrangler.jsonc only after confirming the account is on Free. Update the worker origin in main.js, index.html and SECURITY.md together if the URL changes. No credentials belong in the frontend or in this repository.
