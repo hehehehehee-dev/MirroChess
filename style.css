@@ -303,6 +303,27 @@ aside {
   border: 5px solid #17372d70;
   background: none;
 }
+.repo-invite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 10px;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+.repo-invite a {
+  padding: 6px 10px;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.repo-invite a:hover,
+.repo-invite a:focus-visible {
+  background: var(--green);
+  color: white;
+}
 aside,
 dialog {
   background: white;
