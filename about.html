@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <meta
+      name="description"
+      content="Learn how MirroChess turns your games into two practice partners. Try a sample decision and watch four short tutorials."
+    />
+    <title>About &amp; video guides · MirroChess</title>
+    <link rel="icon" href="./mark.svg" />
+    <script type="module" crossorigin src="./assets/about-B52DWWUI.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/style-BQQpqKNg.js">
+    <link rel="stylesheet" crossorigin href="./assets/style-C7HJYA3K.css">
+    <link rel="stylesheet" crossorigin href="./assets/about-BAwjREaa.css">
+  </head>
+  <body>
+    <header>
+      <div class="wrap top">
+        <a href="./" class="brand"
+          ><strong
+            ><img src="./mark.svg" alt="" />Mirro<span>Chess</span></strong
+          ></a
+        >
+        <a href="./" class="cta">Practice →</a>
+      </div>
+    </header>
+    <main class="wrap story">
+      <section class="hero">
+        <div>
+          <div class="tag">About MirroChess</div>
+          <h1>Play against <br />your own <span>habits.</span></h1>
+          <p>
+            Do you always trade queens under pressure? What happens if your
+            opponent keeps them on the board?
+          </p>
+          <p>
+            MirroChess turns your recent games into two practice partners. Face
+            your usual moves, then try a different plan against replies you
+            rarely see.
+          </p>
+          <div class="actions">
+            <a class="cta" href="#guide">▷ &nbsp; Watch the guides</a
+            ><a href="#bots">How the bots work ↓</a>
+          </div>
+        </div>
+        <div class="sample">
+          <div class="sampleTitle">
+            <b>What would you play?</b><span>White · Move 8</span>
+          </div>
+          <div
+            id="diagram"
+            role="img"
+            aria-label="White to play after Black’s queen moved to c7. White can castle kingside or move the knight from f3 to e5."
+          ></div>
+          <div id="choices">
+            <button data-move="castle">Castle · O-O</button
+            ><button data-move="knight">Knight · Ne5</button>
+          </div>
+          <div id="answer" aria-live="polite"></div>
+        </div>
+      </section>
+      <section id="guide">
+        <div class="tag">Video guides &nbsp; / &nbsp; 01–04</div>
+        <h2>Your first practice session</h2>
+        <div class="viewer">
+          <div class="chapters">
+            <details name="chapters" open data-file="profile">
+              <summary><span>01</span> Load your games</summary>
+              <p>
+                Enter your Chess.com username or profile URL and press Enter.
+                Check the game count under your name. To use a file, type your
+                username and choose <b>Import PGN</b> instead.
+              </p>
+              <p>
+                Just exploring? Leave the field blank to use the Hikaru demo.
+              </p>
+            </details>
+            <details name="chapters" data-file="play">
+              <summary><span>02</span> Choose a bot and play</summary>
+              <p>
+                Pick Mirror or Counter, choose your color and press
+                <b>Start practice</b>. As White, select the pawn on e2, then e4.
+                Watch the move list for the reply.
+              </p>
+              <p>
+                You can also drag pieces, or focus the board and use the arrow
+                keys and Enter.
+              </p>
+            </details>
+            <details name="chapters" data-file="style">
+              <summary><span>03</span> Read your playing style</summary>
+              <p>
+                Open <b>Playing style</b>. Filter by color and time control.
+                Compare your habits with the opponents in those same games.
+              </p>
+              <p>
+                For example, if you castle later, look at the moves you play
+                instead. What did they achieve?
+              </p>
+            </details>
+            <details name="chapters" data-file="replay">
+              <summary><span>04</span> Replay a decision</summary>
+              <p>
+                Choose <b>Replay a decision</b> when available. Make a move to
+                reveal the original choice, then continue against Counter. The
+                video uses the unfiltered Hikaru demo.
+              </p>
+              <p>After a game, open <b>History</b> to revisit your moves.</p>
+            </details>
+          </div>
+          <div id="screen">
+            <video
+              controls
+              playsinline
+              preload="none"
+              width="1120"
+              height="850"
+              aria-label="Load your games"
+              poster="./guides/profile.jpg"
+              src="./guides/profile.mp4"
+            ></video>
+          </div>
+        </div>
+      </section>
+      <section id="bots">
+        <div class="tag">Under the hood</div>
+        <h2>One profile, two opponents</h2>
+        <p>
+          MirroChess looks for up to 100 recent rated rapid, blitz or bullet
+          games across eight monthly archives. Your browser replays the moves
+          with chess.js and records which positions you reached, what you played
+          and how the games ended.
+        </p>
+        <div class="pair">
+          <div>
+            <img src="./mirror.svg" alt="" />
+            <h3>Mirror</h3>
+            <p>
+              Mirror favors moves you’ve played in the same position, giving
+              recent games more weight. In a new position it looks for familiar
+              patterns, like which pieces you move and how you respond to
+              captures.
+            </p>
+          </div>
+          <div>
+            <img src="./counter.svg" alt="" />
+            <h3>Counter</h3>
+            <p>
+              Counter favors replies you’ve rarely faced and lines where you
+              lost material soon afterward. Try the same opening twice and see
+              where your usual plan stops working.
+            </p>
+          </div>
+        </div>
+        <p>
+          Both bots choose among up to eight moves suggested by Stockfish
+          running in your browser. Your rating guides the search and the amount
+          of randomness. The number shown is your profile rating. Neither bot
+          has a verified Elo.
+        </p>
+      </section>
+      <section class="faq">
+        <div class="tag">Good to know</div>
+        <h2>Common questions</h2>
+        <details>
+          <summary>Does a highlighted habit mean I made a mistake?</summary>
+          <p>
+            No. Castling late can be a good decision, and a sacrifice can look
+            like a material loss. Treat each pattern as a question to test on
+            the board. A highlight needs at least ten eligible games and a
+            difference of five percentage points in the rounded rates.
+          </p>
+        </details>
+        <details>
+          <summary>What if my games won’t load?</summary>
+          <p>
+            Check your username and whether you have recent rated standard
+            games. If the importer is unavailable or its daily limit is reached,
+            use the demo or export games from your
+            <a href="https://www.chess.com/games/archive">Chess.com archive</a>.
+            Enter your username, select Import PGN and choose a standard PGN
+            file under 12 MB with ratings and results.
+          </p>
+        </details>
+        <details>
+          <summary>Where does my data go?</summary>
+          <p>
+            Searching sends the username to a Cloudflare Worker that requests
+            public games from Chess.com. No password is needed. GitHub Pages and
+            Cloudflare may process connection data such as your IP address.
+            Profiles are cached in memory for 15 minutes. PGN files stay on your
+            device.
+          </p>
+          <p>
+            Your browser keeps up to 60 finished practice games. Clear them in
+            History. Reloading the practice page resets the active profile.
+          </p>
+        </details>
+        <details>
+          <summary>Can I contribute?</summary>
+          <p>
+            Yes.
+            <a href="https://github.com/hehehehehee-dev/MirroChess/issues"
+              >Report an issue</a
+            >
+            with the moves needed to reproduce it, or send a pull request.
+            Please leave out private games and personal details. Use MirroChess
+            for practice between games and never for assistance in live play.
+          </p>
+        </details>
+      </section>
+      <div class="end">
+        <h2>Ready to try a different move?</h2>
+        <a href="./" class="cta">Start practice →</a>
+      </div>
+    </main>
+    <footer>
+      <a href="https://github.com/hehehehehee-dev/MirroChess"
+        >★ Star MirroChess on GitHub</a
+      >
+      · <a href="./Notices.txt">Credits</a> ·
+      <a href="./Copying.txt">Stockfish GPLv3</a>
+      <p>Independent project. No affiliation with Chess.com.</p>
+    </footer>
+  </body>
+</html>
