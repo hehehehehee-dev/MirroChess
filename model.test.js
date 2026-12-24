@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Chess } from 'chess.js'
-import { model, pick } from './model.js'
+import { model, pick, reviewPosition } from './model.js'
 import { readFileSync } from 'node:fs'
 test('Compare player moves and opposing moves separately', () => {
   const sample = JSON.parse(readFileSync('public/sample.json'))
@@ -256,4 +256,26 @@ test('Only public archive URLs are requested and redirects are never followed', 
     ['https://api.chess.com/pub/player/test/games/archives', 'manual'],
     ['https://api.chess.com/pub/player/test/games/2026/01', 'manual'],
   ])
+})
+
+test('Review shows the exact decision in a Sicilian, including an unanswered move', () => {
+  const line = ['e4', 'c5', 'Nf3', 'd6']
+  for (const moves of [line, line.slice(0, 3)]) {
+    const r = reviewPosition(moves, 'w', 0, false)
+    assert.deepEqual(r.state.history(), ['e4', 'c5'])
+    assert.equal(r.played, 'Nf3')
+    assert.equal(r.turn, '2.')
+    assert.equal(r.state.move(r.played).san, 'Nf3')
+  }
+  const black = reviewPosition(line, 'b', 0, false)
+  assert.equal(black.turn, '2…')
+  assert.equal(black.state.turn(), 'b')
+  assert.equal(black.played, 'd6')
+  assert.equal(reviewPosition(['e4'], 'b', 0, false), null)
+})
+test('A replay stays on the hidden move and skips unplayed positions', () => {
+  const line = ['e4', 'c5', 'Nf3', 'd6', 'd4']
+  assert.equal(reviewPosition(line, 'w', 2, true).played, 'Nf3')
+  assert.equal(reviewPosition(line, 'w', 2, false).played, 'd4')
+  assert.equal(reviewPosition(line, 'w', 5, false), null)
 })

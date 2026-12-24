@@ -1,3 +1,21 @@
+import { Chess } from 'chess.js'
+export function reviewPosition(history, color, base, replay) {
+  const first = base + (base % 2 === (color === 'w' ? 0 : 1) ? 0 : 1)
+  if (first >= history.length) return null
+  // Keep a replay on its original decision, even after continuing the game.
+  const i = replay
+    ? first
+    : first + 2 * Math.floor((history.length - first - 1) / 2)
+  const prefix = history.slice(0, i)
+  const state = new Chess()
+  for (const san of prefix) state.move(san)
+  return {
+    prefix,
+    state,
+    played: history[i],
+    turn: Math.floor(i / 2) + 1 + (color === 'w' ? '.' : '…'),
+  }
+}
 import { train, rank } from './learning.js'
 function add(map, key, result) {
   const v = (map[key] ??= { n: 0, loss: 0 })

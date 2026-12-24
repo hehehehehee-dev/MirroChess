@@ -1,6 +1,6 @@
 import { summarize, reportHTML } from './report.js'
 import { Chess } from 'chess.js'
-import { search, lesson } from './model'
+import { search, lesson, reviewPosition } from './model'
 import { explain } from './learning.js'
 import { historyList, saveHistory, clearHistory } from './safety.js'
 import { analyze } from './profile.mjs'
@@ -155,24 +155,57 @@ function profile() {
   const btn = $('#lesson')
   btn.hidden = !task
   if (task) {
-    btn.innerHTML =
-      icon('book-open') +
-      '<span><b>Opening drill</b><small>' +
-      task.text +
-      '</small></span>' +
-      icon('chevron-right')
-    btn.onclick = () => {
+    btn.title = task.text
+    btn.onclick = async () => {
       if (busy) return
-      if ($('#username').value.trim()) return $('form').requestSubmit()
+      if ($('#username').value.trim()) {
+        if (await loadProfile()) {
+          if (!btn.hidden) btn.click()
+          else $('#error').textContent = 'No opening drill for this profile.'
+        }
+        return
+      }
       anti = true
       side = task.me === 'w' ? 0 : 1
       setup()
       practice(task.prefix)
     }
   }
+  const choices = summarize(p.games).choices
+  const quick = $('#quickReplay')
+  quick.hidden = !choices.length
+  quick.onclick = async () => {
+    if (busy) return
+    if ($('#username').value.trim()) {
+      if (await loadProfile()) {
+        if (!quick.hidden) quick.click()
+        else $('#error').textContent = 'No replay for this profile.'
+      }
+      return
+    }
+    replayDecision(choices)
+  }
+  $('#modes small').textContent = 'Plays like ' + p.name + '.'
+  updateStart()
   $('#profile').innerHTML =
     `<span class="avatar initial">${p.name[0].toUpperCase()}</span><span><b>${p.name} ${demo ? '<span class="demo">Demo</span>' : ''}</b><small>${p.rating} ${p.type} · ${p.games.length} ${p.games.length === 1 ? 'game' : 'games'} analyzed</small></span>${icon('chevron-right')}`
   icons()
+}
+function updateStart() {
+  $('#play span').textContent =
+    demo && !$('#username').value.trim()
+      ? 'Start Hikaru demo'
+      : 'Start practice'
+}
+$('#username').oninput = updateStart
+function replayDecision(choices) {
+  const item = choices[nextCase++ % choices.length]
+  if (modal.open) modal.close()
+  if (ended) reset()
+  anti = true
+  side = item.game.white ? 0 : 1
+  setup()
+  practice(item.game.moves.slice(0, item.i), item)
 }
 function stats() {
   if (busy) return
@@ -212,16 +245,7 @@ function stats() {
           $('#' + id).focus({ preventScroll: true })
         }
     }
-    if ($('#blind'))
-      $('#blind').onclick = () => {
-        const item = report.choices[nextCase++ % report.choices.length]
-        modal.close()
-        if (ended) reset()
-        anti = true
-        side = item.game.white ? 0 : 1
-        setup()
-        practice(item.game.moves.slice(0, item.i), item)
-      }
+    if ($('#blind')) $('#blind').onclick = () => replayDecision(report.choices)
   }
   update()
 }
@@ -274,8 +298,10 @@ async function loadProfile(file) {
     .value.trim()
     .replace(/^(https?:\/\/)?(www\.)?chess\.com\/(member|players)\//i, '')
     .split(/[/?#]/)[0]
-  if (!/^[a-zA-Z0-9_-]{1,40}$/.test(id))
-    return ($('#error').textContent = 'Enter a valid Chess.com username.')
+  if (!/^[a-zA-Z0-9_-]{1,40}$/.test(id)) {
+    $('#error').textContent = 'Enter a valid Chess.com username.'
+    return false
+  }
   busy = true
   $('#play').disabled = true
   $('#upload').disabled =
@@ -294,9 +320,10 @@ async function loadProfile(file) {
       : 'Analyzing your games…'
     p = await learn({ file, rows, user })
     demo = false
-    profile()
     $('#username').value = ''
+    profile()
     $('#error').textContent = ''
+    return true
   } catch (err) {
     $('#fallback').hidden = !!file
     $('#error').textContent =
@@ -333,16 +360,19 @@ function setup() {
   render()
 }
 function draw() {
-  const moves = selected ? g.moves({ square: selected, verbose: true }) : [],
-    prev = g.history({ verbose: true }).at(-1)
-  const squares = g.board().flat()
+  const position = review?.show ? review.state : g
+  const moves = selected
+      ? position.moves({ square: selected, verbose: true })
+      : [],
+    prev = position.history({ verbose: true }).at(-1)
+  const squares = position.board().flat()
   board.innerHTML = Array.from({ length: 64 }, (_, j) => {
     const i = flip ? 63 - j : j,
       c = i % 8,
       r = i >> 3,
       s = 'abcdefgh'[c] + (8 - r),
       piece = squares[i]
-    return `<div data-s="${s}" class="square ${(r + c) % 2 ? 'dark' : ''} ${s === selected ? 'sel' : ''} ${moves.some((m) => m.to === s) ? 'legal' : ''} ${prev && (prev.from === s || prev.to === s) ? 'last' : ''} ${piece?.type === 'k' && piece.color === g.turn() && g.inCheck() ? 'check' : ''}">${j % 8 === 0 ? '<i>' + s[1] + '</i>' : ''}${j >= 56 ? '<i class="file">' + s[0] + '</i>' : ''}${piece ? '<img draggable="false" src="./pieces/' + piece.color + piece.type.toUpperCase() + '.svg" alt="' + s + '">' : ''}</div>`
+    return `<div data-s="${s}" class="square ${(r + c) % 2 ? 'dark' : ''} ${s === selected ? 'sel' : ''} ${moves.some((m) => m.to === s) ? 'legal' : ''} ${prev && (prev.from === s || prev.to === s) ? 'last' : ''} ${piece?.type === 'k' && piece.color === position.turn() && position.inCheck() ? 'check' : ''}">${j % 8 === 0 ? '<i>' + s[1] + '</i>' : ''}${j >= 56 ? '<i class="file">' + s[0] + '</i>' : ''}${piece ? '<img draggable="false" src="./pieces/' + piece.color + piece.type.toUpperCase() + '.svg" alt="' + s + '">' : ''}</div>`
   }).join('')
 }
 function render() {
@@ -371,7 +401,7 @@ function render() {
   if (active) {
     const h = g.history()
     $('#live').innerHTML =
-      `<h1>${ended || error || (thinking ? 'Bot is thinking…' : g.inCheck() ? 'You are in check' : 'Your move')}</h1><p>${mode()} · ${p.name} · ${p.games.length} ${p.games.length === 1 ? 'game' : 'games'}</p><div class="moves" aria-label="Move list">${h.length ? h.map((s, i) => (i % 2 ? '' : '<div class="row"><small>' + (i / 2 + 1) + '.</small><b>' + s + '</b><b>' + (h[i + 1] || '') + '</b></div>')).join('') : '<p>No moves yet</p>'}</div><small role="status">${last || 'Select a piece to see its legal moves.'}</small>${ended ? '<button class="primary" id="again">New game</button>' : `<button class="secondary" id="undo" ${thinking || h.length < base + 2 ? 'disabled' : ''}>${icon('undo-2')} Take back</button><button class="secondary" id="flag">${icon('flag')} Resign</button>${error ? '<button class="primary" id="retry">Retry</button>' : ''}`}`
+      `<h1>${ended || error || (thinking ? 'Bot is thinking…' : g.inCheck() ? 'You are in check' : 'Your move')}</h1><p>${mode()} · ${p.name} · ${p.games.length} ${p.games.length === 1 ? 'game' : 'games'}</p><div class="moves" aria-label="Move list">${h.length ? h.map((s, i) => (i % 2 ? '' : '<div class="row"><small>' + (i / 2 + 1) + '.</small><b>' + s + '</b><b>' + (h[i + 1] || '') + '</b></div>')).join('') : '<p>No moves yet</p>'}</div><small role="status">${ended ? last : last || 'Select a piece to see its legal moves.'}</small>${ended ? '<button class="primary" id="again">New game</button>' : `<button class="secondary" id="undo" ${thinking || h.length < base + 2 ? 'disabled' : ''}>${icon('undo-2')} Take back</button><button class="secondary" id="flag">${icon('flag')} Resign</button>${error ? '<button class="primary" id="retry">Retry</button>' : ''}`}`
     if (replay) {
       const { game, i, topic, prompt } = replay
       const now = h[base],
@@ -379,7 +409,7 @@ function render() {
       const turn = Math.floor(i / 2) + 1 + (game.white ? '.' : '…')
       const match = now === original
       const panel = now
-        ? `<div class="comparison"><b>${match ? 'Same move as before' : 'A different choice'}</b>
+        ? `<div class="comparison"><b>${match ? 'You matched ' + p.name : 'A different choice'}</b>
  <div><span>Original · ${p.name}<strong>${turn} ${original}</strong></span><span>This attempt<strong>${turn} ${now}</strong></span></div>
  <small>${game.moves[i + 1] ? 'The original reply was ' + game.moves[i + 1] + '. ' : ''}${prompt}</small></div>`
         : `<div class="comparison"><b>Replay · Move ${Math.floor(i / 2) + 1} as ${game.white ? 'White' : 'Black'}</b><small>From ${p.name} · ${game.type}${game.end ? ' · ' + date(game.end) : ''}</small></div>`
@@ -392,17 +422,15 @@ function render() {
         const r = review
         $('#again').insertAdjacentHTML(
           'beforebegin',
-          '<div class="reflection"><b>Review move ' +
-            (Math.floor(r.prefix.length / 2) + 1) +
-            (me === 'b' ? '… ' : '. ') +
-            r.played +
-            '</b><small>' +
-            r.note +
-            '</small><small id="suggestion">' +
-            r.hint +
-            '</small><button class="secondary" id="repeat">Retry this position</button></div>',
+          `<div class="reflection"><b>${r.show ? 'Before ' + r.turn + ' ' + r.played : 'Final position'}</b>
+          <button id="reviewSwitch">${r.show ? 'Show final position' : 'Review ' + r.turn + ' ' + r.played}</button>
+          ${r.show ? `<small>${r.note}</small><small id="suggestion">${r.hint}</small><button class="secondary" id="repeat">Retry this position</button>` : ''}</div>`,
         )
-        $('#repeat').onclick = () => practice(r.prefix, replay)
+        $('#reviewSwitch').onclick = () => {
+          r.show = !r.show
+          render()
+        }
+        if (r.show) $('#repeat').onclick = () => practice(r.prefix, replay)
       }
     } else {
       $('#undo').onclick = () => {
@@ -434,32 +462,16 @@ function practice(prefix, item = null) {
   board.scrollIntoView({ block: 'center' })
 }
 function reflect(h) {
-  const indices = h
-    .map((_, i) => i)
-    .filter((i) => i >= base && i % 2 === (me === 'w' ? 0 : 1))
-  if (!indices.length) return null
-  const known = (i) => p.book['self' + h.slice(0, i).join(' ')]
-  const i = base
-    ? indices[0]
-    : (indices.find((i) => known(i) && !known(i)[h[i]]) ??
-      indices.find((i) => i >= 2) ??
-      indices[0])
-  const prefix = h.slice(0, i),
-    played = h[i]
-  const common = Object.entries(known(i) || {}).sort(
-    (a, b) => b[1].n - a[1].n,
-  )[0]
-  const note = replay
-    ? replay.topic + ' · Compare the original move with your new choice.'
-    : common
-      ? `${p.name} played ${common[0]} here ${common[1].n} ${common[1].n === 1 ? 'time' : 'times'} in the sample.`
-      : 'No matching opening sequence in this profile.'
-  const state = new Chess()
-  prefix.forEach((s) => state.move(s))
+  const decision = reviewPosition(h, me, base, !!replay)
+  if (!decision) return null
+  const { prefix, played, state } = decision
+  const count = p.book['self' + prefix.join(' ')]?.[played]?.n
   const r = {
-    prefix,
-    played,
-    note,
+    ...decision,
+    show: true,
+    note: count
+      ? `${p.name} played ${played} here ${count} ${count === 1 ? 'time' : 'times'}.`
+      : '',
     hint: 'Stockfish is reviewing the position…',
   }
   search(state, p, anti, true)
@@ -487,6 +499,7 @@ function finish(result) {
   thinking = false
   ended = result
   selected = error = ''
+  last = ''
   review = reflect(g.history())
   const entry = {
     comparison:
@@ -597,12 +610,9 @@ async function bot() {
     }
   }
 }
-function start() {
+async function start() {
   if (busy) return
-  if ($('#username').value.trim()) {
-    $('form').requestSubmit()
-    return
-  }
+  if ($('#username').value.trim() && !(await loadProfile())) return
   active = true
   me = side === 2 ? (Math.random() < 0.5 ? 'b' : 'w') : me
   flip = me === 'b'

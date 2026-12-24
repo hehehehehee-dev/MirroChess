@@ -6,7 +6,7 @@ Practice against your own chess habits. See what it feels like to face your favo
 
 ## Play in a minute
 
-Start with the built-in Hikaru sample or type your Chess.com username and press Enter. If your browser blocks the [Published Data API](https://support.chess.com/en/articles/9650547-what-is-the-pubapi-and-how-do-i-use-it), keep your username in the field, select **Import PGN** and open a standard Chess.com PGN export. Include ratings, results, Event tags and at least six half-moves per game. Maximum file size is 12 MB.
+Select **Start Hikaru demo** or **Replay a decision** to try the sample. To play with your own games, type your Chess.com username and select **Start practice**. If your browser blocks the [Published Data API](https://support.chess.com/en/articles/9650547-what-is-the-pubapi-and-how-do-i-use-it), keep your username in the field, select **Import PGN** and open a standard Chess.com PGN export. Include ratings, results, Event tags and at least six half-moves per game. Maximum file size is 12 MB.
 
 | Control | What it does |
 | --- | --- |
@@ -32,7 +32,7 @@ Open **Playing style** to filter a profile by color and, when available, time co
 2. A worker replays legal moves using chess.js. The position key includes piece placement, turn, castling and legal en passant rights. Identical positions can match across move orders. Observations of the most recent time class and newer games carry more weight in Mirror.
 3. Mirror compares move frequencies with those of opponents playing the same color in the same phase. It uses piece, destination, response to a check or capture, and other move features when exact history is scarce.
 4. Counter scores rarity, outcomes and short material swings. After an opposing move, it counts net material lost across the player's reply, the opposing response and the player's next move. A loss of two pawn units or more is a signal. Intentional sacrifices and delayed recaptures can trigger it. Low counts are discounted.
-5. Both bots choose from up to eight Stockfish candidates under the same rating-dependent search, score tolerance and randomness. The displayed rating belongs to the profile. Actual playing strength is uncalibrated. The post-game review examines one decision.
+5. Both bots choose from up to eight Stockfish candidates under the same rating-dependent search, score tolerance and randomness. The displayed rating belongs to the profile. Actual playing strength is uncalibrated. Review shows the position before your last move, or the original decision in a replay. Select **Show final position** to see how the game ended.
 
 ## Run locally
 

@@ -414,8 +414,7 @@ input::placeholder {
   margin: 9px 0;
   color: #93471e;
 }
-#profile,
-#lesson {
+#profile {
   width: 100%;
   text-align: left;
   justify-content: flex-start;
@@ -426,8 +425,7 @@ input::placeholder {
   margin-top: 10px;
   background: var(--soft);
 }
-#profile > span:nth-child(2),
-#lesson > span {
+#profile > span:nth-child(2) {
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -436,8 +434,7 @@ input::placeholder {
   gap: 9px;
   font-weight: 820;
 }
-#profile > svg,
-#lesson > svg:last-child {
+#profile > svg {
   margin-left: auto;
   width: 17px;
   color: #62716b;
@@ -588,24 +585,60 @@ em {
   height: 45px;
   font-size: 14px;
 }
-#lesson {
-  margin-top: 16px;
-  padding: 11px 12px 0;
-  border-top: 1px solid var(--line);
-  border-radius: 0;
-  color: #40534b;
+#setup h1 {
+  font-size: clamp(21px, 2.2vw, 25px);
+  line-height: 1.2;
 }
-#lesson > svg:first-child {
+#setup h1 + small {
+  margin-top: 5px;
+  font-size: 14px;
+}
+.inputLine label span {
+  color: var(--muted);
+  font-weight: 550;
+}
+#modelabel {
+  margin: 0;
+  position: absolute;
+  clip-path: inset(50%);
+}
+#modes {
+  margin-top: 14px;
+}
+#modes small {
+  overflow-wrap: anywhere;
+}
+#modes {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.drills {
+  display: flex;
+  gap: 4px;
+  justify-content: space-evenly;
+  margin-top: 10px;
+}
+.drills button {
   color: var(--green);
-  width: 22px;
-  height: 22px;
+  padding: 8px 4px;
+  font-size: 13px;
+  gap: 5px;
 }
-#lesson b {
-  font-weight: 780;
+.drills button:hover {
+  background: var(--pale);
 }
-#lesson small {
-  font-size: 12px;
-  margin-top: 2px;
+.drills:not(:has(button:not([hidden]))) {
+  display: none;
+}
+@media (max-width: 390px) {
+  .drills svg {
+    display: none;
+  }
+}
+#reviewSwitch {
+  color: var(--green);
+  text-decoration: underline;
+  margin-top: 6px;
+  font-size: 13px;
 }
 footer {
   text-align: center;
@@ -719,10 +752,6 @@ summary {
   }
   #modes small {
     font-size: 12.5px;
-  }
-  #lesson {
-    margin-top: 10px;
-    padding-top: 8px;
   }
   .primary {
     margin-top: 16px;
@@ -850,9 +879,6 @@ summary {
   .avatar {
     width: 36px;
     height: 36px;
-  }
-  #lesson {
-    padding-left: 6px;
   }
   main {
     margin-top: 12px;
