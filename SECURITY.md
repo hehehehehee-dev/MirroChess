@@ -1,8 +1,8 @@
 # Security and privacy
 
-Please use [GitHub private reporting](https://github.com/hehehehehee-dev/PlyReprise/security/advisories/new) for security issues. Do not include passwords, tokens or private game files.
+Please use [GitHub private reporting](https://github.com/hehehehehee-dev/MirroChess/security/advisories/new) for security issues. Do not include passwords, tokens or private game files.
 
-The published site is static. It sends a username to the [PlyReprise game importer](https://plyreprise-import.full-hyssop.workers.dev/) for public Chess.com archives. Failed imports stop without a second provider. GitHub and Cloudflare may process normal connection metadata. No user cookies are sent with these game requests.
+The published site is static. It sends a username to the [MirroChess game importer](https://plyreprise-import.full-hyssop.workers.dev/) for public Chess.com archives. Failed imports stop without a second provider. GitHub and Cloudflare may process normal connection metadata. No user cookies are sent with these game requests.
 
 The Worker streams only public Chess.com archives. The frontend limits archive size to 16 MB and validates selected fields before replay. Per-instance request counters limit bursts. The Workers Free account limit is the hard stop. There is no paid fallback.
 

@@ -18,9 +18,9 @@ export default {
       Response.json(body, { status, headers })
     if (req.method === 'GET' && url.pathname === '/')
       return reply({
-        service: 'PlyReprise game import',
+        service: 'MirroChess game import',
         source: 'Chess.com public games',
-        site: clientOrigin + '/PlyReprise/',
+        site: clientOrigin + '/MirroChess/',
       })
     const origin = req.headers.get('Origin')
     if (origin && origin !== clientOrigin)
@@ -55,7 +55,7 @@ export default {
           headers: {
             Accept: 'application/json',
             'User-Agent':
-              'PlyReprise/1.0 (+https://github.com/hehehehehee-dev/PlyReprise)',
+              'MirroChess/1.0 (+https://github.com/hehehehehee-dev/MirroChess)',
           },
         },
       )

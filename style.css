@@ -103,7 +103,7 @@ nav {
   height: 100%;
   gap: 30px;
 }
-nav button {
+nav :is(button, a) {
   position: relative;
   border-radius: 0;
   height: 100%;
@@ -111,7 +111,14 @@ nav button {
   padding: 0 6px;
   font-size: 15px;
 }
-nav button:hover,
+nav a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 750;
+  text-decoration: none;
+}
+nav :is(button, a):hover,
 .active {
   color: var(--green);
 }
@@ -774,7 +781,7 @@ summary {
     justify-content: center;
     gap: 24px;
   }
-  nav button {
+  nav :is(button, a) {
     flex: 1;
     font-size: 14px;
   }
@@ -1138,7 +1145,7 @@ dialog.wide {
   nav {
     gap: 8px;
   }
-  nav button {
+  nav :is(button, a) {
     gap: 5px;
     padding: 0 3px;
     font-size: 13px;
@@ -1148,7 +1155,7 @@ dialog.wide {
   nav button svg {
     display: none;
   }
-  nav button {
+  nav :is(button, a) {
     white-space: nowrap;
   }
   nav {
@@ -1181,7 +1188,7 @@ dialog.wide {
   }
 }
 @media (max-width: 365px) {
-  nav button {
+  nav :is(button, a) {
     font-size: 12px;
   }
   .report {

@@ -9,7 +9,7 @@ async function read(path, endpoint) {
         ? {
             Accept: 'application/json',
             'User-Agent':
-              'PlyReprise/1.0 (+https://github.com/hehehehehee-dev/PlyReprise)',
+              'MirroChess/1.0 (+https://github.com/hehehehehee-dev/MirroChess)',
           }
         : { Accept: 'application/json' },
     credentials: 'omit',

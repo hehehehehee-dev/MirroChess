@@ -1,8 +1,8 @@
-# PlyReprise
+# MirroChess
 
-[Play the free alpha](https://hehehehehee-dev.github.io/PlyReprise/) · [Report a problem or suggest a feature](https://github.com/hehehehehee-dev/PlyReprise/issues)
+[Play the free alpha](https://hehehehehee-dev.github.io/MirroChess/) · [About & video guides](https://hehehehehee-dev.github.io/MirroChess/about.html) · [Report a problem or suggest a feature](https://github.com/hehehehehee-dev/MirroChess/issues)
 
-Practice against your own chess habits. See what it feels like to face your favorite lines, then try a sparring partner that looks for unfamiliar replies. No sign-up, subscription or tracking scripts. PlyReprise is an independent project and is not affiliated with Chess.com.
+Practice against your own chess habits. See what it feels like to face your favorite lines, then try a sparring partner that looks for unfamiliar replies. No sign-up, subscription or tracking scripts. MirroChess is an independent project and is not affiliated with Chess.com.
 
 ## Play in a minute
 
@@ -36,7 +36,7 @@ Open **Playing style** to filter a profile by color and, when available, time co
 
 ## Run locally
 
-Use Node.js 24. On Windows you can open Mo-PlyReprise.cmd. Otherwise run:
+Use Node.js 24. On Windows you can open Mo-MirroChess.cmd. Otherwise run:
 
 ```sh
 npm ci
