@@ -1,3 +1,4 @@
+import './analytics.js'
 const diagram = document.querySelector("#diagram");
 const position = [
   "rnb..rk.",

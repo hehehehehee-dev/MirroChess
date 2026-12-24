@@ -6,7 +6,7 @@
     <meta name="referrer" content="no-referrer" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'self' https://static.cloudflareinsights.com/beacon.min.js; style-src 'self'; img-src 'self'; font-src 'self'; media-src 'self'; connect-src 'self' https://cloudflareinsights.com/cdn-cgi/rum; base-uri 'none'; form-action 'none'"
     />
     <meta
       name="description"
@@ -192,6 +192,9 @@
             Searching sends the username to a Cloudflare Worker that requests
             public games from Chess.com. No password is needed. GitHub Pages and
             Cloudflare may process connection data such as your IP address.
+            Cloudflare Web Analytics measures visits, page views and performance
+            without cookies. We don't send chess usernames, moves or PGN files
+            to Web Analytics.
             Profiles are cached in memory for 15 minutes. PGN files stay on your
             device.
           </p>

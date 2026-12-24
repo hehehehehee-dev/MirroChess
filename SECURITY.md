@@ -9,3 +9,5 @@ The Worker streams only public Chess.com archives. The frontend limits archive s
 PGNs are read in a browser worker with a 12 MB input limit and a 45 second analysis timeout. Up to 60 completed practice games are stored locally. Clear them under History. Browser storage is shared by sites on the same origin, so avoid sensitive data and clear practice history on shared devices.
 
 The npm checks do not cover prebuilt Stockfish files in public/. Review upstream release provenance separately when changing the engine.
+
+The hosted Practice and About pages load Cloudflare Web Analytics for aggregate traffic and performance. The site identifier in analytics.js is public. No Chess.com usernames, PGN files or moves are passed to the analytics script by the app. Keep player information out of page URLs. Local builds and forks on other hosts skip analytics.

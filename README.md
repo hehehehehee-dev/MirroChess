@@ -2,7 +2,7 @@
 
 [Play the free alpha](https://hehehehehee-dev.github.io/MirroChess/) · [About & video guides](https://hehehehehee-dev.github.io/MirroChess/about.html) · [Report a problem or suggest a feature](https://github.com/hehehehehee-dev/MirroChess/issues)
 
-Practice against your own chess habits. See what it feels like to face your favorite lines, then try a sparring partner that looks for unfamiliar replies. No sign-up, subscription or tracking scripts. MirroChess is an independent project and is not affiliated with Chess.com.
+Practice against your own chess habits. See what it feels like to face your favorite lines, then try a sparring partner that looks for unfamiliar replies. No sign-up or subscription. The official site uses cookie-free Cloudflare Web Analytics for visits, page views and performance. MirroChess is an independent project and is not affiliated with Chess.com.
 
 ## Play in a minute
 

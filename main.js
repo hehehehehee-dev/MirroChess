@@ -1,3 +1,4 @@
+import './analytics.js'
 import { summarize, reportHTML } from './report.js'
 import { Chess } from 'chess.js'
 import { search, lesson, reviewPosition } from './model'
@@ -523,7 +524,7 @@ function finish(result) {
 }
 $('#privacy').onclick = () =>
   dialog(
-    `<h2>Privacy &amp; data</h2><p>Username searches send the name to the MirroChess game importer on Cloudflare Workers, which requests public games from Chess.com. Your browser caches recent results for 15 minutes. If the importer is unavailable, use a PGN file instead.</p><p>PGN files are read on your device. This browser stores up to 60 practice games, including the profile name and moves. You can clear them in History. Reload to reset the active profile.</p><p>GitHub Pages and the game importer may process connection data such as your IP address. No Chess.com password is required.</p>`,
+    `<h2>Privacy &amp; data</h2><p>Username searches send the name to the MirroChess game importer on Cloudflare Workers, which requests public games from Chess.com. Your browser caches recent results for 15 minutes. If the importer is unavailable, use a PGN file instead.</p><p>PGN files are read on your device. This browser stores up to 60 practice games, including the profile name and moves. You can clear them in History. Reload to reset the active profile.</p><p>GitHub Pages and the game importer may process connection data such as your IP address. No Chess.com password is required.</p><p>Cloudflare Web Analytics measures visits, page views and performance without cookies. We don’t send chess usernames, moves or PGN files to Web Analytics.</p>`,
   )
 $('#history').onclick = () => {
   const list = historyList()
