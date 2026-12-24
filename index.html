@@ -13,10 +13,10 @@
       content="Practice against your own chess habits. Build a Mirror or Counter bot from your Chess.com games or a PGN file."
     />
     <link rel="icon" href="./mark.svg" />
-    <title>MirroChess — Practice</title>
-    <script type="module" crossorigin src="./assets/index-BbaBdoAd.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/style-BQQpqKNg.js">
-    <link rel="stylesheet" crossorigin href="./assets/style-C7HJYA3K.css">
+    <title>MirroChess — Practice</title>
+    <script type="module" crossorigin src="./assets/index-gwRVHFCU.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/style-UFtyeBeF.js">
+    <link rel="stylesheet" crossorigin href="./assets/style-3BA-8jns.css">
   </head>
   <body>
     <header>
@@ -68,10 +68,11 @@
       <aside>
         <div id="loading" role="status">Preparing your board…</div>
         <div id="setup" inert>
-          <h1>Practice setup</h1>
+          <h1>Play against your own habits.</h1>
+          <small>Two bots built from your games.</small>
           <form>
             <div class="inputLine">
-              <label for="username">Chess.com profile</label
+              <label for="username">Chess.com <span>(optional)</span></label
               ><button id="upload" type="button">
                 <i data-lucide="upload"></i>Import PGN</button
               ><input id="pgn" type="file" accept=".pgn,.txt" hidden />
@@ -105,11 +106,11 @@
           <div id="modes" role="group" aria-labelledby="modelabel">
             <button>
               <span class="art mirror"></span><em></em><b>Mirror</b
-              ><small>Face a bot that plays like you.</small>
+              ><small>Plays like Hikaru.</small>
             </button>
             <button>
               <span class="art counter"></span><em></em><b>Counter</b
-              ><small>Train against unfamiliar moves and threats.</small>
+              ><small>Tries rare replies.</small>
             </button>
           </div>
           <label id="colorlabel">Play as</label>
@@ -119,9 +120,12 @@
             ><button><i data-lucide="shuffle"></i>Random</button>
           </div>
           <button class="primary" id="play">
-            <i data-lucide="swords"></i>Start practice
+            <i data-lucide="swords"></i><span>Start Hikaru demo</span>
           </button>
-          <button id="lesson" hidden></button>
+          <div class="drills">
+            <button id="quickReplay" hidden><i data-lucide="history"></i>Replay a decision</button>
+            <button id="lesson" hidden><i data-lucide="book-open"></i>Opening drill</button>
+          </div>
         </div>
         <div id="live" hidden></div>
       </aside>
@@ -142,6 +146,6 @@
     <dialog>
       <button id="close" aria-label="Close"><i data-lucide="x"></i></button>
       <article></article>
-    </dialog>
+    </dialog>
   </body>
 </html>
