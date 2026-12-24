@@ -6,7 +6,7 @@
     <meta name="referrer" content="no-referrer" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'self' https://static.cloudflareinsights.com/beacon.min.js; style-src 'self'; img-src 'self'; font-src 'self'; media-src 'self'; connect-src 'self' https://cloudflareinsights.com/cdn-cgi/rum; base-uri 'none'; form-action 'none'"
     />
     <meta
       name="description"
@@ -14,9 +14,9 @@
     />
     <title>About &amp; video guides · MirroChess</title>
     <link rel="icon" href="./mark.svg" />
-    <script type="module" crossorigin src="./assets/about-Bx32ZEOK.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/style-UFtyeBeF.js">
-    <link rel="stylesheet" crossorigin href="./assets/style-3BA-8jns.css">
+    <script type="module" crossorigin src="./assets/about-BJJI4BN8.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/analytics-CC9sjE2-.js">
+    <link rel="stylesheet" crossorigin href="./assets/analytics-3BA-8jns.css">
     <link rel="stylesheet" crossorigin href="./assets/about-BAwjREaa.css">
   </head>
   <body>
@@ -194,6 +194,9 @@
             Searching sends the username to a Cloudflare Worker that requests
             public games from Chess.com. No password is needed. GitHub Pages and
             Cloudflare may process connection data such as your IP address.
+            Cloudflare Web Analytics measures visits, page views and performance
+            without cookies. We don't send chess usernames, moves or PGN files
+            to Web Analytics.
             Profiles are cached in memory for 15 minutes. PGN files stay on your
             device.
           </p>
