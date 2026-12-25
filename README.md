@@ -66,3 +66,11 @@ Issues and pull requests are welcome. Useful starting points include testing acr
 ## Import service
 
 Use only Workers Free, with no paid bindings, custom domain, paid upgrade or automatic fallback. Cloudflare enforces a shared [daily account limit](https://developers.cloudflare.com/workers/platform/limits/). A profile can require several archive requests. Deploy import-service.js via wrangler.jsonc only after confirming the account is on Free. Update the worker origin in main.js, index.html and SECURITY.md together if the URL changes. No credentials belong in the frontend or in this repository.
+
+## Daily practice counts and private feedback
+
+On the official site, Give feedback sends the selected category and message to the developer. It is available in the footer and after a game. Do not include personal details.
+
+The separate Worker in insights/ has two write-only endpoints. View the overview and feedback tables in Cloudflare D1 Studio (database mirrochess-insights). The overview view shows daily browser counts in Vietnam time and play_pct. Visitors includes About. A legal human move triggers played and the corresponding source and bot flags. A browser can use multiple modes. username_submitted counts valid submissions for public lookup, profile_loaded counts successful imports, and profile_played counts actual play with an imported username. File imports are separate. No ownership check is possible.
+
+The browser stores flags locally for the current day. No user ID is sent. These are estimates. Multiple devices, clearing storage, privacy controls, bots, lost network requests and the Free quota affect counts. Adding days yields browser-days. These counters are independent of Cloudflare Web Analytics. For self-hosting, configure your own D1 database, apply insights/schema.sql, and update the origin checks, Worker URL and CSP. The importer has a separate deployment.

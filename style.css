@@ -1234,3 +1234,36 @@ dialog.wide {
   text-decoration: underline;
   padding: 6px 3px;
 }
+#feedback,
+#afterFeedback {
+  color: var(--green);
+  padding: 7px;
+  text-decoration: underline;
+}
+#feedback {
+  display: inline-flex;
+  font-size: 14px;
+}
+#afterFeedback {
+  margin: 8px auto 0;
+}
+#feedbackForm :is(select, textarea) {
+  width: 100%;
+  font: inherit;
+  font-size: 16px;
+  border: 1px solid #a7bcb0;
+  border-radius: 10px;
+  color: var(--ink);
+  background: white;
+  padding: 10px 12px;
+  resize: vertical;
+}
+#feedbackForm small {
+  margin-top: 8px;
+}
+#feedbackForm button:disabled {
+  opacity: 0.65;
+}
+#feedbackForm small[role='status'] {
+  color: #903c26;
+}

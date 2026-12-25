@@ -6,7 +6,7 @@
     <meta name="referrer" content="no-referrer" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self' https://static.cloudflareinsights.com/beacon.min.js; style-src 'self'; img-src 'self'; font-src 'self'; media-src 'self'; connect-src 'self' https://cloudflareinsights.com/cdn-cgi/rum; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'self' https://static.cloudflareinsights.com/beacon.min.js; style-src 'self'; img-src 'self'; font-src 'self'; media-src 'self'; connect-src 'self' https://mirrochess-insights.tuquykhehe.workers.dev https://cloudflareinsights.com/cdn-cgi/rum; base-uri 'none'; form-action 'none'"
     />
     <meta
       name="description"
@@ -195,6 +195,9 @@
             Cloudflare Web Analytics measures visits, page views and performance
             without cookies. We don't send chess usernames, moves or PGN files
             to Web Analytics.
+            Daily activity counts use local flags to avoid counting the same
+            browser twice. Only action labels are sent. Feedback sends your
+            chosen category and message privately to the developer.
             Profiles are cached in memory for 15 minutes. PGN files stay on your
             device.
           </p>

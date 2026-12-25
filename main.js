@@ -1,3 +1,6 @@
+import { count, feedbackDialog } from './engagement.js'
+let source = 'demo'
+count()
 import './analytics.js'
 import { summarize, reportHTML } from './report.js'
 import { Chess } from 'chess.js'
@@ -315,11 +318,14 @@ async function loadProfile(file) {
     if (file?.size > 12000000)
       throw Error('Choose a PGN file smaller than 12 MB.')
     const user = id.toLowerCase()
+    if (!file) count('username_submitted')
     const rows = file ? null : await lookup(user)
     $('#error').textContent = file
       ? 'Reading your PGN…'
       : 'Analyzing your games…'
     p = await learn({ file, rows, user })
+    source = file ? 'pgn' : 'profile'
+    if (!file) count('profile_loaded')
     demo = false
     $('#username').value = ''
     profile()
@@ -419,6 +425,11 @@ function render() {
     $('.moves').scrollTop = $('.moves').scrollHeight
     if (ended) {
       $('#again').onclick = reset
+      $('#again').insertAdjacentHTML(
+        'afterend',
+        '<button id="afterFeedback">Give feedback</button>',
+      )
+      $('#afterFeedback').onclick = () => feedbackDialog(dialog)
       if (review) {
         const r = review
         $('#again').insertAdjacentHTML(
@@ -522,9 +533,10 @@ function finish(result) {
     last = 'History unavailable. This game was not saved.'
   render()
 }
+$('#feedback').onclick = () => feedbackDialog(dialog)
 $('#privacy').onclick = () =>
   dialog(
-    `<h2>Privacy &amp; data</h2><p>Username searches send the name to the MirroChess game importer on Cloudflare Workers, which requests public games from Chess.com. Your browser caches recent results for 15 minutes. If the importer is unavailable, use a PGN file instead.</p><p>PGN files are read on your device. This browser stores up to 60 practice games, including the profile name and moves. You can clear them in History. Reload to reset the active profile.</p><p>GitHub Pages and the game importer may process connection data such as your IP address. No Chess.com password is required.</p><p>Cloudflare Web Analytics measures visits, page views and performance without cookies. We don’t send chess usernames, moves or PGN files to Web Analytics.</p>`,
+    `<h2>Privacy &amp; data</h2><p>Username searches send the name to the MirroChess game importer on Cloudflare Workers, which requests public games from Chess.com. Your browser caches recent results for 15 minutes. If the importer is unavailable, use a PGN file instead.</p><p>PGN files are read on your device. This browser stores up to 60 practice games, including the profile name and moves. You can clear them in History. Reload to reset the active profile.</p><p>GitHub Pages and the game importer may process connection data such as your IP address. No Chess.com password is required.</p><p>Cloudflare Web Analytics measures visits, page views and performance without cookies. We don’t send chess usernames, moves or PGN files to Web Analytics.</p><p>Daily activity counts use local flags to avoid counting the same browser twice. Only action labels are sent. Feedback sends your chosen category and message privately to the developer.</p>`,
   )
 $('#history').onclick = () => {
   const list = historyList()
@@ -580,7 +592,14 @@ $('#home').onclick = () => {
   else $('#username').focus()
 }
 function move(m) {
+  const human = g.turn() === me
   g.move(m)
+  if (human)
+    count(
+      'played',
+      source + '_played',
+      anti ? 'counter_played' : 'mirror_played',
+    )
   audio()
   selected = ''
   if (g.isGameOver())
